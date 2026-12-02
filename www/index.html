@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Тетрис</title>
     <style>
-        * { box-sizing: border-box; touch-action: manipulation; }
+        * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         body {
             background-color: #0a192f;
             color: #e6f1ff;
@@ -24,13 +24,29 @@
         .header {
             width: 100%;
             display: flex; justify-content: space-between; align-items: center;
-            background: #112240; padding: 6px 14px;
+            background: #112240; padding: 6px 12px;
             border-radius: 10px; border: 1px solid #233554;
             flex-shrink: 0;
         }
         .stat { text-align: center; }
         .stat-label { font-size: 10px; color: #8892b0; text-transform: uppercase; }
-        .stat-val { font-size: 18px; font-weight: bold; color: #64ffda; }
+        .stat-val { font-size: 17px; font-weight: bold; color: #64ffda; }
+        #sound-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        #sound-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: #FF8E0D;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
         #record-msg {
             color: #ffd700; font-weight: bold; font-size: 15px;
             min-height: 20px; text-align: center;
@@ -75,27 +91,34 @@
             gap: 8px;
             width: 100%;
         }
-        .ctrl-btn {
-            background: #112240; border: 2px solid #233554; color: #64ffda;
-            font-size: 26px; height: 56px; border-radius: 12px;
-            display: flex; justify-content: center; align-items: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        .outline-btn {
+            background: transparent;
+            border: 1.5px solid #FF8E0D;
+            color: #FF8E0D;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.1s, transform 0.1s;
         }
-        .ctrl-btn:active { background: #233554; transform: scale(0.96); }
+        .outline-btn:active, .outline-btn.pressed {
+            background: rgba(255, 142, 13, 0.15);
+            transform: scale(0.97);
+        }
+        .ctrl-btn { height: 54px; }
+        .ctrl-btn svg {
+            width: 28px; height: 28px;
+            stroke: #FF8E0D; stroke-width: 2;
+            fill: none; stroke-linecap: round; stroke-linejoin: round;
+        }
         .drop-row { width: 100%; }
-        #btn-down {
-            width: 100%;
-            height: 52px;
-            font-size: 24px;
-            background: #162e52;
-            border-color: #3a5a8c;
-        }
+        #btn-down { width: 100%; height: 50px; }
         .bottom-actions { display: flex; gap: 8px; width: 100%; }
         .bottom-actions button {
-            flex: 1; padding: 10px; font-size: 14px; border-radius: 8px;
-            border: 1px solid #457b9d; background: #1d3557; color: #fff; font-weight: bold;
+            flex: 1; padding: 11px; font-size: 14px;
+            font-weight: 600; letter-spacing: 0.5px;
         }
-        #pause-btn { background: #2a9d8f; border-color: #2a9d8f; color: #0a192f; }
     </style>
 </head>
 <body>
@@ -113,6 +136,13 @@
         <div class="stat-label">Уровень</div>
         <div class="stat-val" id="level" style="color: #ff6b6b;">1</div>
     </div>
+    <button class="outline-btn" id="sound-btn" aria-label="Звук">
+        <svg id="sound-icon" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+    </button>
 </div>
 
 <div id="record-msg"></div>
@@ -124,18 +154,26 @@
 
 <div class="controls-area">
     <div class="touch-controls">
-        <button class="ctrl-btn" id="btn-left">⬅️</button>
-        <button class="ctrl-btn" id="btn-rotate">🔄</button>
-        <button class="ctrl-btn" id="btn-right">➡️</button>
+        <button class="outline-btn ctrl-btn" id="btn-left" aria-label="Влево">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <button class="outline-btn ctrl-btn" id="btn-rotate" aria-label="Повернуть">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+        </button>
+        <button class="outline-btn ctrl-btn" id="btn-right" aria-label="Вправо">
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
     </div>
 
     <div class="drop-row">
-        <button class="ctrl-btn" id="btn-down">⬇️⬇️ ВНИЗ</button>
+        <button class="outline-btn ctrl-btn" id="btn-down" aria-label="Вниз">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </button>
     </div>
 
     <div class="bottom-actions">
-        <button id="pause-btn">Пауза</button>
-        <button id="restart-btn">Играть заново</button>
+        <button class="outline-btn" id="restart-btn">Играть заново</button>
+        <button class="outline-btn" id="pause-btn">Пауза</button>
     </div>
 </div>
 
@@ -145,11 +183,134 @@
     const overlay = document.getElementById('overlay');
     context.scale(30, 30);
 
-    const colors = [
-        null, '#FF0D72', '#0DC2FF', '#0DFF72',
-        '#F538FF', '#FF8E0D', '#FFE138', '#3877FF'
+    // Звуковой движок (Web Audio API)
+    let soundEnabled = localStorage.getItem('tetrisSound') !== 'false';
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSound(type, combo = 1) {
+        if (!soundEnabled) return;
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'move') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            osc.start(now); osc.stop(now + 0.045);
+        } else if (type === 'rotate') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(540, now + 0.07);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'drop') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(60, now + 0.09);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'clear') {
+            osc.type = 'triangle';
+            const base = 420 + (combo - 1) * 110;
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.setValueAtTime(base * 1.25, now + 0.08);
+            osc.frequency.setValueAtTime(base * 1.5, now + 0.16);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now); osc.stop(now + 0.32);
+        } else if (type === 'record') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            osc.frequency.setValueAtTime(1046.5, now + 0.3);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5);
+        } else if (type === 'gameover') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.linearRampToValueAtTime(90, now + 0.55);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.start(now); osc.stop(now + 0.55);
+        }
+    }
+
+    const gemPalette = [
+        null,
+        { main: '#FF1E7A', light: '#FF85B8', dark: '#99003D' },
+        { main: '#00D2FF', light: '#99EEFF', dark: '#006B8F' },
+        { main: '#00E676', light: '#8AFFC1', dark: '#007A3D' },
+        { main: '#D500F9', light: '#EE99FF', dark: '#6E0085' },
+        { main: '#FF9100', light: '#FFD180', dark: '#995200' },
+        { main: '#FFD600', light: '#FFF299', dark: '#997A00' },
+        { main: '#2979FF', light: '#99C2FF', dark: '#003D99' }
     ];
 
+    // Эффекты вспышек и частиц при сборе линий
+    let lineFlashes = [];
+    let particles = [];
+
+    function spawnLineEffects(y, rowColors) {
+        lineFlashes.push({ y, alpha: 0.95 });
+        for (let x = 0; x < 10; x++) {
+            const col = gemPalette[rowColors[x]] || gemPalette[5];
+            for (let i = 0; i < 4; i++) {
+                particles.push({
+                    x: x + 0.5,
+                    y: y + 0.5,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.7) * 0.35,
+                    size: 0.08 + Math.random() * 0.1,
+                    color: Math.random() > 0.4 ? col.light : col.main,
+                    life: 1.0
+                });
+            }
+        }
+    }
+
+    function updateAndDrawEffects() {
+        for (let i = lineFlashes.length - 1; i >= 0; i--) {
+            const f = lineFlashes[i];
+            context.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+            context.fillRect(0, f.y, 10, 1);
+            f.alpha -= 0.065;
+            if (f.alpha <= 0) lineFlashes.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.012;
+            p.life -= 0.035;
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+            } else {
+                context.globalAlpha = p.life;
+                context.fillStyle = p.color;
+                context.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                context.globalAlpha = 1.0;
+            }
+        }
+    }
     function createMatrix(w, h) {
         const matrix = [];
         while (h--) matrix.push(new Array(w).fill(0));
@@ -157,33 +318,69 @@
     }
 
     function createPiece(type) {
-        if (type === 'I') {
-            return [[0,2,0,0],[0,2,0,0],[0,2,0,0],[0,2,0,0]];
-        } else if (type === 'L') {
-            return [[0,5,0],[0,5,0],[0,5,5]];
-        } else if (type === 'J') {
-            return [[0,7,0],[0,7,0],[7,7,0]];
-        } else if (type === 'O') {
-            return [[6,6],[6,6]];
-        } else if (type === 'Z') {
-            return [[4,4,0],[0,4,4],[0,0,0]];
-        } else if (type === 'S') {
-            return [[0,3,3],[3,3,0],[0,0,0]];
-        } else if (type === 'T') {
-            return [[0,1,0],[1,1,1],[0,0,0]];
-        }
+        if (type === 'I') return [[0,2,0,0],[0,2,0,0],[0,2,0,0],[0,2,0,0]];
+        if (type === 'L') return [[0,5,0],[0,5,0],[0,5,5]];
+        if (type === 'J') return [[0,7,0],[0,7,0],[7,7,0]];
+        if (type === 'O') return [[6,6],[6,6]];
+        if (type === 'Z') return [[4,4,0],[0,4,4],[0,0,0]];
+        if (type === 'S') return [[0,3,3],[3,3,0],[0,0,0]];
+        if (type === 'T') return [[0,1,0],[1,1,1],[0,0,0]];
+    }
+
+    function traceRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function drawCrystalBlock(x, y, colorIdx) {
+        const gem = gemPalette[colorIdx];
+        const pad = 0.04, size = 1 - pad * 2, radius = 0.18;
+        const bx = x + pad, by = y + pad;
+
+        const grad = context.createLinearGradient(bx, by, bx + size, by + size);
+        grad.addColorStop(0, gem.light);
+        grad.addColorStop(0.45, gem.main);
+        grad.addColorStop(1, gem.dark);
+
+        traceRoundedRect(context, bx, by, size, size, radius);
+        context.fillStyle = grad;
+        context.fill();
+
+        const inset = 0.2;
+        traceRoundedRect(context, bx + inset, by + inset, size - inset * 2, size - inset * 2, 0.08);
+        context.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        context.fill();
+        context.lineWidth = 0.025;
+        context.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        context.stroke();
+
+        context.beginPath();
+        context.moveTo(bx + 0.14, by + 0.42);
+        context.quadraticCurveTo(bx + 0.14, by + 0.14, bx + 0.42, by + 0.14);
+        context.lineWidth = 0.055;
+        context.lineCap = 'round';
+        context.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        context.stroke();
+
+        traceRoundedRect(context, bx, by, size, size, radius);
+        context.lineWidth = 0.04;
+        context.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        context.stroke();
     }
 
     function drawMatrix(matrix, offset) {
         matrix.forEach((row, y) => {
             row.forEach((value, x) => {
-                if (value !== 0) {
-                    context.fillStyle = colors[value];
-                    context.fillRect(x + offset.x, y + offset.y, 1, 1);
-                    context.lineWidth = 0.06;
-                    context.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-                    context.strokeRect(x + offset.x, y + offset.y, 1, 1);
-                }
+                if (value !== 0) drawCrystalBlock(x + offset.x, y + offset.y, value);
             });
         });
     }
@@ -198,6 +395,7 @@
         }
         drawMatrix(arena, {x: 0, y: 0});
         drawMatrix(player.matrix, player.pos);
+        updateAndDrawEffects();
     }
 
     function collide(arena, player) {
@@ -217,6 +415,7 @@
             });
         });
     }
+
     function rotate(matrix, dir) {
         for (let y = 0; y < matrix.length; ++y) {
             for (let x = 0; x < y; ++x) [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
@@ -226,7 +425,7 @@
     }
 
     function playerRotate(dir) {
-        if (isPaused || isGameOver || isFastDropping) return;
+        if (isPaused || isGameOver) return;
         const pos = player.pos.x;
         let offset = 1;
         rotate(player.matrix, dir);
@@ -239,31 +438,37 @@
                 return;
             }
         }
+        playSound('rotate');
     }
 
     function playerReset() {
-        isFastDropping = false;
         const pieces = 'ILJOTSZ';
         player.matrix = createPiece(pieces[pieces.length * Math.random() | 0]);
         player.pos.y = 0;
         player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
         if (collide(arena, player)) {
             isGameOver = true;
+            isFastDropping = false;
             overlay.innerText = 'ИГРА ОКОНЧЕНА';
             overlay.style.display = 'flex';
+            playSound('gameover');
         }
     }
-
     function arenaSweep() {
         let rowCount = 1;
+        let clearedLines = 0;
         outer: for (let y = arena.length - 1; y > 0; --y) {
             for (let x = 0; x < arena[y].length; ++x) if (arena[y][x] === 0) continue outer;
+            const rowSnapshot = [...arena[y]];
+            spawnLineEffects(y, rowSnapshot);
             const row = arena.splice(y, 1)[0].fill(0);
             arena.unshift(row);
             ++y;
+            clearedLines++;
             player.score += rowCount * 100;
             rowCount *= 2;
         }
+        if (clearedLines > 0) playSound('clear', clearedLines);
         updateScore();
     }
 
@@ -273,21 +478,21 @@
         if (collide(arena, player)) {
             player.pos.y--;
             merge(arena, player);
+            playSound('drop');
             playerReset();
             arenaSweep();
         }
         dropCounter = 0;
     }
 
-    function startFastDrop() {
-        if (isPaused || isGameOver) return;
-        isFastDropping = true;
-    }
-
     function playerMove(offset) {
-        if (isPaused || isGameOver || isFastDropping) return;
+        if (isPaused || isGameOver) return;
         player.pos.x += offset;
-        if (collide(arena, player)) player.pos.x -= offset;
+        if (collide(arena, player)) {
+            player.pos.x -= offset;
+        } else {
+            playSound('move');
+        }
     }
 
     let highScore = Number(localStorage.getItem('tetrisHighScore')) || 0;
@@ -309,6 +514,7 @@
             if (!recordBeatenThisGame && player.score > 0) {
                 recordBeatenThisGame = true;
                 document.getElementById('record-msg').innerText = '🏆 Ты лучший! 🏆';
+                playSound('record');
             }
         }
     }
@@ -323,11 +529,8 @@
             const deltaTime = time - lastTime;
             lastTime = time;
             dropCounter += deltaTime;
-
-            const currentInterval = isFastDropping ? 15 : dropInterval;
-            if (dropCounter > currentInterval) {
-                playerDrop();
-            }
+            const currentInterval = isFastDropping ? 35 : dropInterval;
+            if (dropCounter > currentInterval) playerDrop();
             draw();
         } else {
             lastTime = time;
@@ -335,31 +538,81 @@
         requestAnimationFrame(update);
     }
 
-    document.getElementById('btn-left').addEventListener('touchstart', (e) => { e.preventDefault(); playerMove(-1); });
-    document.getElementById('btn-right').addEventListener('touchstart', (e) => { e.preventDefault(); playerMove(1); });
-    document.getElementById('btn-rotate').addEventListener('touchstart', (e) => { e.preventDefault(); playerRotate(1); });
-    document.getElementById('btn-down').addEventListener('touchstart', (e) => { e.preventDefault(); startFastDrop(); });
+    const soundBtn = document.getElementById('sound-btn');
+    const soundIcon = document.getElementById('sound-icon');
+    function updateSoundIcon() {
+        if (soundEnabled) {
+            soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+        } else {
+            soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+        }
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('tetrisSound', soundEnabled);
+        updateSoundIcon();
+        if (soundEnabled) playSound('rotate');
+        soundBtn.blur();
+    });
 
-    document.getElementById('btn-left').addEventListener('click', () => playerMove(-1));
-    document.getElementById('btn-right').addEventListener('click', () => playerMove(1));
-    document.getElementById('btn-rotate').addEventListener('click', () => playerRotate(1));
-    document.getElementById('btn-down').addEventListener('click', () => startFastDrop());
+    function bindHoldButton(btnId, action) {
+        const btn = document.getElementById(btnId);
+        let holdTimeout = null, holdInterval = null;
+        const startHold = (e) => {
+            if (e) e.preventDefault();
+            btn.classList.add('pressed');
+            action();
+            clearTimeout(holdTimeout); clearInterval(holdInterval);
+            holdTimeout = setTimeout(() => { holdInterval = setInterval(action, 75); }, 220);
+        };
+        const endHold = (e) => {
+            if (e) e.preventDefault();
+            btn.classList.remove('pressed');
+            clearTimeout(holdTimeout); clearInterval(holdInterval);
+        };
+        btn.addEventListener('touchstart', startHold, { passive: false });
+        btn.addEventListener('touchend', endHold);
+        btn.addEventListener('touchcancel', endHold);
+        btn.addEventListener('mousedown', startHold);
+        btn.addEventListener('mouseup', endHold);
+        btn.addEventListener('mouseleave', endHold);
+    }
+
+    bindHoldButton('btn-left', () => playerMove(-1));
+    bindHoldButton('btn-right', () => playerMove(1));
+
+    const btnRotate = document.getElementById('btn-rotate');
+    btnRotate.addEventListener('touchstart', (e) => { e.preventDefault(); btnRotate.classList.add('pressed'); playerRotate(1); }, { passive: false });
+    btnRotate.addEventListener('touchend', () => btnRotate.classList.remove('pressed'));
+    btnRotate.addEventListener('mousedown', () => { btnRotate.classList.add('pressed'); playerRotate(1); });
+    btnRotate.addEventListener('mouseup', () => btnRotate.classList.remove('pressed'));
+
+    const btnDown = document.getElementById('btn-down');
+    const startFast = (e) => { if (e) e.preventDefault(); btnDown.classList.add('pressed'); isFastDropping = true; dropCounter = 40; };
+    const stopFast = (e) => { if (e) e.preventDefault(); btnDown.classList.remove('pressed'); isFastDropping = false; };
+    btnDown.addEventListener('touchstart', startFast, { passive: false });
+    btnDown.addEventListener('touchend', stopFast);
+    btnDown.addEventListener('touchcancel', stopFast);
+    btnDown.addEventListener('mousedown', startFast);
+    btnDown.addEventListener('mouseup', stopFast);
+    btnDown.addEventListener('mouseleave', stopFast);
 
     document.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') playerMove(-1);
         else if (event.key === 'ArrowRight') playerMove(1);
-        else if (event.key === 'ArrowDown') playerDrop();
         else if (event.key === 'ArrowUp') playerRotate(1);
-        else if (event.code === 'Space') {
-            event.preventDefault();
-            startFastDrop();
-        }
+        else if (event.key === 'ArrowDown' || event.code === 'Space') { event.preventDefault(); isFastDropping = true; }
+    });
+    document.addEventListener('keyup', event => {
+        if (event.key === 'ArrowDown' || event.code === 'Space') isFastDropping = false;
     });
 
     const pauseBtn = document.getElementById('pause-btn');
     pauseBtn.addEventListener('click', () => {
         if (isGameOver) return;
         isPaused = !isPaused;
+        isFastDropping = false;
         overlay.innerText = 'ПАУЗА';
         overlay.style.display = isPaused ? 'flex' : 'none';
         pauseBtn.innerText = isPaused ? 'Продолжить' : 'Пауза';
@@ -369,6 +622,7 @@
     const restartBtn = document.getElementById('restart-btn');
     restartBtn.addEventListener('click', () => {
         arena.forEach(row => row.fill(0));
+        lineFlashes = []; particles = [];
         player.score = 0; player.level = 1; dropInterval = 1000;
         isPaused = false; isGameOver = false; recordBeatenThisGame = false; isFastDropping = false;
         document.getElementById('score').innerText = '0';
