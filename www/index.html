@@ -70,16 +70,26 @@
             flex-shrink: 0;
         }
         .touch-controls {
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            gap: 8px; width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
         }
         .ctrl-btn {
             background: #112240; border: 2px solid #233554; color: #64ffda;
-            font-size: 26px; height: 60px; border-radius: 12px;
+            font-size: 26px; height: 56px; border-radius: 12px;
             display: flex; justify-content: center; align-items: center;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
-        .ctrl-btn:active { background: #233554; transform: scale(0.95); }
+        .ctrl-btn:active { background: #233554; transform: scale(0.96); }
+        .drop-row { width: 100%; }
+        #btn-down {
+            width: 100%;
+            height: 52px;
+            font-size: 24px;
+            background: #162e52;
+            border-color: #3a5a8c;
+        }
         .bottom-actions { display: flex; gap: 8px; width: 100%; }
         .bottom-actions button {
             flex: 1; padding: 10px; font-size: 14px; border-radius: 8px;
@@ -116,8 +126,11 @@
     <div class="touch-controls">
         <button class="ctrl-btn" id="btn-left">⬅️</button>
         <button class="ctrl-btn" id="btn-rotate">🔄</button>
-        <button class="ctrl-btn" id="btn-down">⬇️</button>
         <button class="ctrl-btn" id="btn-right">➡️</button>
+    </div>
+
+    <div class="drop-row">
+        <button class="ctrl-btn" id="btn-down">⬇️⬇️ ВНИЗ</button>
     </div>
 
     <div class="bottom-actions">
@@ -213,7 +226,7 @@
     }
 
     function playerRotate(dir) {
-        if (isPaused || isGameOver) return;
+        if (isPaused || isGameOver || isFastDropping) return;
         const pos = player.pos.x;
         let offset = 1;
         rotate(player.matrix, dir);
@@ -229,6 +242,7 @@
     }
 
     function playerReset() {
+        isFastDropping = false;
         const pieces = 'ILJOTSZ';
         player.matrix = createPiece(pieces[pieces.length * Math.random() | 0]);
         player.pos.y = 0;
@@ -265,20 +279,13 @@
         dropCounter = 0;
     }
 
-    function playerHardDrop() {
+    function startFastDrop() {
         if (isPaused || isGameOver) return;
-        while (!collide(arena, player)) {
-            player.pos.y++;
-        }
-        player.pos.y--;
-        merge(arena, player);
-        playerReset();
-        arenaSweep();
-        dropCounter = 0;
+        isFastDropping = true;
     }
 
     function playerMove(offset) {
-        if (isPaused || isGameOver) return;
+        if (isPaused || isGameOver || isFastDropping) return;
         player.pos.x += offset;
         if (collide(arena, player)) player.pos.x -= offset;
     }
@@ -308,28 +315,35 @@
 
     const arena = createMatrix(10, 20);
     const player = { pos: {x: 0, y: 0}, matrix: null, score: 0, level: 1 };
-    let dropCounter = 0, dropInterval = 1000, lastTime = 0, isPaused = false, isGameOver = false;
+    let dropCounter = 0, dropInterval = 1000, lastTime = 0;
+    let isPaused = false, isGameOver = false, isFastDropping = false;
 
     function update(time = 0) {
         if (!isPaused && !isGameOver) {
             const deltaTime = time - lastTime;
             lastTime = time;
             dropCounter += deltaTime;
-            if (dropCounter > dropInterval) playerDrop();
+
+            const currentInterval = isFastDropping ? 15 : dropInterval;
+            if (dropCounter > currentInterval) {
+                playerDrop();
+            }
             draw();
-        } else lastTime = time;
+        } else {
+            lastTime = time;
+        }
         requestAnimationFrame(update);
     }
 
     document.getElementById('btn-left').addEventListener('touchstart', (e) => { e.preventDefault(); playerMove(-1); });
     document.getElementById('btn-right').addEventListener('touchstart', (e) => { e.preventDefault(); playerMove(1); });
     document.getElementById('btn-rotate').addEventListener('touchstart', (e) => { e.preventDefault(); playerRotate(1); });
-    document.getElementById('btn-down').addEventListener('touchstart', (e) => { e.preventDefault(); playerDrop(); });
+    document.getElementById('btn-down').addEventListener('touchstart', (e) => { e.preventDefault(); startFastDrop(); });
 
     document.getElementById('btn-left').addEventListener('click', () => playerMove(-1));
     document.getElementById('btn-right').addEventListener('click', () => playerMove(1));
     document.getElementById('btn-rotate').addEventListener('click', () => playerRotate(1));
-    document.getElementById('btn-down').addEventListener('click', () => playerDrop());
+    document.getElementById('btn-down').addEventListener('click', () => startFastDrop());
 
     document.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') playerMove(-1);
@@ -338,7 +352,7 @@
         else if (event.key === 'ArrowUp') playerRotate(1);
         else if (event.code === 'Space') {
             event.preventDefault();
-            playerHardDrop();
+            startFastDrop();
         }
     });
 
@@ -356,7 +370,7 @@
     restartBtn.addEventListener('click', () => {
         arena.forEach(row => row.fill(0));
         player.score = 0; player.level = 1; dropInterval = 1000;
-        isPaused = false; isGameOver = false; recordBeatenThisGame = false;
+        isPaused = false; isGameOver = false; recordBeatenThisGame = false; isFastDropping = false;
         document.getElementById('score').innerText = '0';
         document.getElementById('level').innerText = '1';
         document.getElementById('record-msg').innerText = '';
