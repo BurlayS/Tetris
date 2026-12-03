@@ -24,72 +24,19 @@
         .header {
             width: 100%;
             display: flex; justify-content: space-between; align-items: center;
-            background: #112240; padding: 6px 12px;
+            background: #112240; padding: 5px 12px;
             border-radius: 10px; border: 1px solid #233554;
             flex-shrink: 0;
         }
-        .stat { text-align: center; }
+        .stat { text-align: center; min-width: 56px; }
         .stat-label { font-size: 10px; color: #8892b0; text-transform: uppercase; }
         .stat-val { font-size: 17px; font-weight: bold; color: #64ffda; }
-        #sound-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            padding: 0;
-            flex-shrink: 0;
+        .next-box {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
-        #sound-btn svg {
-            width: 20px;
-            height: 20px;
-            stroke: #FF8E0D;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        #record-msg {
-            color: #ffd700; font-weight: bold; font-size: 15px;
-            min-height: 20px; text-align: center;
-            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
-            flex-shrink: 0;
-        }
-        .board-wrap {
-            position: relative;
-            flex: 1;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 0;
-            margin: 4px 0;
-        }
-        canvas {
-            background-color: #060f1e;
-            border: 2px solid #233554;
-            border-radius: 6px;
-            max-height: 100%;
-            max-width: 100%;
-            aspect-ratio: 1 / 2;
-            object-fit: contain;
-        }
-        .overlay {
-            position: absolute; inset: 0; display: none;
-            justify-content: center; align-items: center;
-            background: rgba(6, 15, 30, 0.88); color: #fff;
-            font-size: 26px; font-weight: bold; border-radius: 6px;
-        }
-        .controls-area {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        .touch-controls {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            width: 100%;
+        #next-canvas {
+            background: #060f1e; border: 1px solid #233554; border-radius: 6px;
+            margin-top: 2px;
         }
         .outline-btn {
             background: transparent;
@@ -104,21 +51,146 @@
         }
         .outline-btn:active, .outline-btn.pressed {
             background: rgba(255, 142, 13, 0.15);
-            transform: scale(0.97);
+            transform: scale(0.96);
         }
-        .ctrl-btn { height: 54px; }
-        .ctrl-btn svg {
-            width: 28px; height: 28px;
-            stroke: #FF8E0D; stroke-width: 2;
+        #sound-btn { width: 38px; height: 38px; border-radius: 10px; padding: 0; }
+        #sound-btn svg {
+            width: 20px; height: 20px; stroke: #FF8E0D; stroke-width: 2;
             fill: none; stroke-linecap: round; stroke-linejoin: round;
         }
-        .drop-row { width: 100%; }
-        #btn-down { width: 100%; height: 50px; }
-        .bottom-actions { display: flex; gap: 8px; width: 100%; }
-        .bottom-actions button {
-            flex: 1; padding: 11px; font-size: 14px;
-            font-weight: 600; letter-spacing: 0.5px;
+        #record-msg {
+            color: #ffd700; font-weight: bold; font-size: 14px;
+            min-height: 18px; text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+            flex-shrink: 0;
         }
+        .game-stage {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 8px;
+            min-height: 0;
+            margin: 2px 0 6px 0;
+        }
+        .side-col {
+            width: 54px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .side-left {
+            justify-content: flex-end;
+            padding-bottom: 4px;
+        }
+        .bars-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 75%;
+            width: 100%;
+            gap: 4px;
+        }
+        .bar-unit {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .bar-num {
+            font-size: 9px;
+            font-weight: bold;
+            margin-bottom: 3px;
+            white-space: nowrap;
+        }
+        .bar-track {
+            width: 14px;
+            flex: 1;
+            background: #060f1e;
+            border: 1px solid #233554;
+            border-radius: 7px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            padding: 1px;
+        }
+        .bar-fill {
+            width: 100%;
+            border-radius: 5px;
+            transition: height 0.25s ease-out;
+        }
+        #bar-record { background: linear-gradient(to top, #b8860b, #ffd700); }
+        #bar-current { background: linear-gradient(to top, #008080, #64ffda); }
+        .bar-tag { font-size: 8px; color: #8892b0; margin-top: 3px; text-transform: uppercase; }
+        .side-right {
+            justify-content: flex-start;
+            align-items: center;
+            gap: 8px;
+            padding-top: 4px;
+        }
+        .side-btn {
+            width: 48px;
+            height: 44px;
+            border-radius: 10px;
+            padding: 2px;
+            text-align: center;
+        }
+        .side-btn svg {
+            width: 20px; height: 20px; stroke: #FF8E0D; stroke-width: 2.2;
+            fill: none; stroke-linecap: round; stroke-linejoin: round;
+        }
+        #restart-btn {
+            font-size: 9px;
+            line-height: 1.15;
+            font-weight: 600;
+        }
+        .board-wrap {
+            position: relative;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 0;
+            min-height: 0;
+        }
+        canvas#tetris {
+            background-color: #060f1e;
+            border: 2px solid #233554;
+            border-radius: 6px;
+            max-height: 100%;
+            max-width: 100%;
+            aspect-ratio: 1 / 2;
+            object-fit: contain;
+        }
+        .overlay {
+            position: absolute; inset: 0; display: none;
+            justify-content: center; align-items: center;
+            background: rgba(6, 15, 30, 0.88); color: #fff;
+            font-size: 22px; font-weight: bold; border-radius: 6px;
+            text-align: center;
+        }
+        .controls-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .touch-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .ctrl-btn { height: 52px; }
+        .ctrl-btn svg {
+            width: 28px; height: 28px; stroke: #FF8E0D; stroke-width: 2;
+            fill: none; stroke-linecap: round; stroke-linejoin: round;
+        }
+        #btn-down { width: 100%; height: 48px; }
     </style>
 </head>
 <body>
@@ -128,14 +200,17 @@
         <div class="stat-label">Очки</div>
         <div class="stat-val" id="score">0</div>
     </div>
-    <div class="stat">
-        <div class="stat-label">Рекорд</div>
-        <div class="stat-val" id="high-score" style="color: #ffd700;">0</div>
+
+    <div class="next-box">
+        <div class="stat-label">Далее</div>
+        <canvas id="next-canvas" width="80" height="44"></canvas>
     </div>
+
     <div class="stat">
         <div class="stat-label">Уровень</div>
         <div class="stat-val" id="level" style="color: #ff6b6b;">1</div>
     </div>
+
     <button class="outline-btn" id="sound-btn" aria-label="Звук">
         <svg id="sound-icon" viewBox="0 0 24 24">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -147,9 +222,40 @@
 
 <div id="record-msg"></div>
 
-<div class="board-wrap">
-    <canvas id="tetris" width="300" height="600"></canvas>
-    <div id="overlay" class="overlay">ПАУЗА</div>
+<div class="game-stage">
+    <div class="side-col side-left">
+        <div class="bars-wrap">
+            <div class="bar-unit">
+                <div class="bar-num" id="bar-rec-val" style="color: #ffd700;">0</div>
+                <div class="bar-track">
+                    <div class="bar-fill" id="bar-record" style="height: 0%;"></div>
+                </div>
+                <div class="bar-tag">Рек</div>
+            </div>
+            <div class="bar-unit">
+                <div class="bar-num" id="bar-cur-val" style="color: #64ffda;">0</div>
+                <div class="bar-track">
+                    <div class="bar-fill" id="bar-current" style="height: 0%;"></div>
+                </div>
+                <div class="bar-tag">Счет</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="board-wrap">
+        <canvas id="tetris" width="300" height="600"></canvas>
+        <div id="overlay" class="overlay">ПАУЗА</div>
+    </div>
+
+    <div class="side-col side-right">
+        <button class="outline-btn side-btn" id="pause-btn" aria-label="Пауза">
+            <svg id="pause-icon" viewBox="0 0 24 24">
+                <line x1="9" y1="5" x2="9" y2="19"></line>
+                <line x1="15" y1="5" x2="15" y2="19"></line>
+            </svg>
+        </button>
+        <button class="outline-btn side-btn" id="restart-btn">Играть<br>заново</button>
+    </div>
 </div>
 
 <div class="controls-area">
@@ -165,25 +271,21 @@
         </button>
     </div>
 
-    <div class="drop-row">
-        <button class="outline-btn ctrl-btn" id="btn-down" aria-label="Вниз">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-        </button>
-    </div>
-
-    <div class="bottom-actions">
-        <button class="outline-btn" id="restart-btn">Играть заново</button>
-        <button class="outline-btn" id="pause-btn">Пауза</button>
-    </div>
+    <button class="outline-btn ctrl-btn" id="btn-down" aria-label="Вниз">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+    </button>
 </div>
 
 <script>
     const canvas = document.getElementById('tetris');
     const context = canvas.getContext('2d');
+    const nextCanvas = document.getElementById('next-canvas');
+    const nextCtx = nextCanvas.getContext('2d');
     const overlay = document.getElementById('overlay');
-    context.scale(30, 30);
 
-    // Звуковой движок (Web Audio API)
+    context.scale(30, 30);
+    nextCtx.scale(18, 18);
+
     let soundEnabled = localStorage.getItem('tetrisSound') !== 'false';
     let audioCtx = null;
 
@@ -253,7 +355,6 @@
             osc.start(now); osc.stop(now + 0.55);
         }
     }
-
     const gemPalette = [
         null,
         { main: '#FF1E7A', light: '#FF85B8', dark: '#99003D' },
@@ -265,7 +366,6 @@
         { main: '#2979FF', light: '#99C2FF', dark: '#003D99' }
     ];
 
-    // Эффекты вспышек и частиц при сборе линий
     let lineFlashes = [];
     let particles = [];
 
@@ -275,8 +375,7 @@
             const col = gemPalette[rowColors[x]] || gemPalette[5];
             for (let i = 0; i < 4; i++) {
                 particles.push({
-                    x: x + 0.5,
-                    y: y + 0.5,
+                    x: x + 0.5, y: y + 0.5,
                     vx: (Math.random() - 0.5) * 0.35,
                     vy: (Math.random() - 0.7) * 0.35,
                     size: 0.08 + Math.random() * 0.1,
@@ -297,10 +396,7 @@
         }
         for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.012;
-            p.life -= 0.035;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.life -= 0.035;
             if (p.life <= 0) {
                 particles.splice(i, 1);
             } else {
@@ -311,6 +407,7 @@
             }
         }
     }
+
     function createMatrix(w, h) {
         const matrix = [];
         while (h--) matrix.push(new Array(w).fill(0));
@@ -327,6 +424,11 @@
         if (type === 'T') return [[0,1,0],[1,1,1],[0,0,0]];
     }
 
+    function randomPiece() {
+        const pieces = 'ILJOTSZ';
+        return createPiece(pieces[pieces.length * Math.random() | 0]);
+    }
+
     function traceRoundedRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -341,48 +443,72 @@
         ctx.closePath();
     }
 
-    function drawCrystalBlock(x, y, colorIdx) {
+    function drawCrystalBlock(ctx, x, y, colorIdx) {
         const gem = gemPalette[colorIdx];
         const pad = 0.04, size = 1 - pad * 2, radius = 0.18;
         const bx = x + pad, by = y + pad;
 
-        const grad = context.createLinearGradient(bx, by, bx + size, by + size);
+        const grad = ctx.createLinearGradient(bx, by, bx + size, by + size);
         grad.addColorStop(0, gem.light);
         grad.addColorStop(0.45, gem.main);
         grad.addColorStop(1, gem.dark);
 
-        traceRoundedRect(context, bx, by, size, size, radius);
-        context.fillStyle = grad;
-        context.fill();
+        traceRoundedRect(ctx, bx, by, size, size, radius);
+        ctx.fillStyle = grad;
+        ctx.fill();
 
         const inset = 0.2;
-        traceRoundedRect(context, bx + inset, by + inset, size - inset * 2, size - inset * 2, 0.08);
-        context.fillStyle = 'rgba(255, 255, 255, 0.14)';
-        context.fill();
-        context.lineWidth = 0.025;
-        context.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        context.stroke();
+        traceRoundedRect(ctx, bx + inset, by + inset, size - inset * 2, size - inset * 2, 0.08);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fill();
+        ctx.lineWidth = 0.025;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.stroke();
 
-        context.beginPath();
-        context.moveTo(bx + 0.14, by + 0.42);
-        context.quadraticCurveTo(bx + 0.14, by + 0.14, bx + 0.42, by + 0.14);
-        context.lineWidth = 0.055;
-        context.lineCap = 'round';
-        context.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        context.stroke();
+        ctx.beginPath();
+        ctx.moveTo(bx + 0.14, by + 0.42);
+        ctx.quadraticCurveTo(bx + 0.14, by + 0.14, bx + 0.42, by + 0.14);
+        ctx.lineWidth = 0.055;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.stroke();
 
-        traceRoundedRect(context, bx, by, size, size, radius);
-        context.lineWidth = 0.04;
-        context.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        context.stroke();
+        traceRoundedRect(ctx, bx, by, size, size, radius);
+        ctx.lineWidth = 0.04;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.stroke();
     }
 
-    function drawMatrix(matrix, offset) {
+    function drawMatrix(ctx, matrix, offset) {
         matrix.forEach((row, y) => {
             row.forEach((value, x) => {
-                if (value !== 0) drawCrystalBlock(x + offset.x, y + offset.y, value);
+                if (value !== 0) drawCrystalBlock(ctx, x + offset.x, y + offset.y, value);
             });
         });
+    }
+
+    function drawNextPiece() {
+        nextCtx.fillStyle = '#060f1e';
+        nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+        if (!nextMatrix) return;
+
+        // Центрируем следующую фигуру в окне предпросмотра (4.44 x 2.44 в клетках)
+        let minX = 4, maxX = 0, minY = 4, maxY = 0;
+        nextMatrix.forEach((row, y) => {
+            row.forEach((val, x) => {
+                if (val !== 0) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            });
+        });
+        const pw = maxX - minX + 1;
+        const ph = maxY - minY + 1;
+        const ox = (80 / 18 - pw) / 2 - minX;
+        const oy = (44 / 18 - ph) / 2 - minY;
+        drawMatrix(nextCtx, nextMatrix, { x: ox, y: oy });
     }
 
     function draw() {
@@ -393,8 +519,8 @@
         for (let i = 0; i < 10; i++) {
             for (let j = 0; j < 20; j++) context.strokeRect(i, j, 1, 1);
         }
-        drawMatrix(arena, {x: 0, y: 0});
-        drawMatrix(player.matrix, player.pos);
+        drawMatrix(context, arena, {x: 0, y: 0});
+        drawMatrix(context, player.matrix, player.pos);
         updateAndDrawEffects();
     }
 
@@ -415,7 +541,6 @@
             });
         });
     }
-
     function rotate(matrix, dir) {
         for (let y = 0; y < matrix.length; ++y) {
             for (let x = 0; x < y; ++x) [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
@@ -441,9 +566,14 @@
         playSound('rotate');
     }
 
+    let nextMatrix = null;
+
     function playerReset() {
-        const pieces = 'ILJOTSZ';
-        player.matrix = createPiece(pieces[pieces.length * Math.random() | 0]);
+        if (!nextMatrix) nextMatrix = randomPiece();
+        player.matrix = nextMatrix;
+        nextMatrix = randomPiece();
+        drawNextPiece();
+
         player.pos.y = 0;
         player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
         if (collide(arena, player)) {
@@ -454,6 +584,7 @@
             playSound('gameover');
         }
     }
+
     function arenaSweep() {
         let rowCount = 1;
         let clearedLines = 0;
@@ -497,31 +628,52 @@
 
     let highScore = Number(localStorage.getItem('tetrisHighScore')) || 0;
     let recordBeatenThisGame = false;
-    document.getElementById('high-score').innerText = highScore;
+
+    function calcDropInterval(level) {
+        return Math.round(180 + 820 * Math.pow(0.86, level - 1));
+    }
+
+    function formatCompact(num) {
+        if (num >= 10000) return (num / 1000).toFixed(1).replace('.0', '') + 'k';
+        return String(num);
+    }
+
+    function updateProgressBars() {
+        document.getElementById('bar-rec-val').innerText = formatCompact(highScore);
+        document.getElementById('bar-cur-val').innerText = formatCompact(player.score);
+
+        const maxVal = Math.max(highScore, player.score, 500);
+        const recPct = highScore === 0 ? 0 : Math.min(100, Math.round((highScore / maxVal) * 100));
+        const curPct = player.score === 0 ? 0 : Math.min(100, Math.round((player.score / maxVal) * 100));
+
+        document.getElementById('bar-record').style.height = recPct + '%';
+        document.getElementById('bar-current').style.height = curPct + '%';
+    }
 
     function updateScore() {
         document.getElementById('score').innerText = player.score;
-        const newLevel = Math.floor(player.score / 500) + 1;
+
+        const newLevel = Math.floor(player.score / 1000) + 1;
         if (newLevel !== player.level) {
             player.level = newLevel;
             document.getElementById('level').innerText = player.level;
-            dropInterval = Math.max(100, 1000 - (player.level - 1) * 120);
+            dropInterval = calcDropInterval(player.level);
         }
+
         if (player.score > highScore) {
             highScore = player.score;
             localStorage.setItem('tetrisHighScore', highScore);
-            document.getElementById('high-score').innerText = highScore;
             if (!recordBeatenThisGame && player.score > 0) {
                 recordBeatenThisGame = true;
                 document.getElementById('record-msg').innerText = '🏆 Ты лучший! 🏆';
                 playSound('record');
             }
         }
+        updateProgressBars();
     }
-
     const arena = createMatrix(10, 20);
     const player = { pos: {x: 0, y: 0}, matrix: null, score: 0, level: 1 };
-    let dropCounter = 0, dropInterval = 1000, lastTime = 0;
+    let dropCounter = 0, dropInterval = calcDropInterval(1), lastTime = 0;
     let isPaused = false, isGameOver = false, isFastDropping = false;
 
     function update(time = 0) {
@@ -609,13 +761,22 @@
     });
 
     const pauseBtn = document.getElementById('pause-btn');
+    const pauseIcon = document.getElementById('pause-icon');
+    function updatePauseIcon() {
+        if (isPaused) {
+            pauseIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        } else {
+            pauseIcon.innerHTML = '<line x1="9" y1="5" x2="9" y2="19"></line><line x1="15" y1="5" x2="15" y2="19"></line>';
+        }
+    }
+
     pauseBtn.addEventListener('click', () => {
         if (isGameOver) return;
         isPaused = !isPaused;
         isFastDropping = false;
         overlay.innerText = 'ПАУЗА';
         overlay.style.display = isPaused ? 'flex' : 'none';
-        pauseBtn.innerText = isPaused ? 'Продолжить' : 'Пауза';
+        updatePauseIcon();
         pauseBtn.blur();
     });
 
@@ -623,17 +784,20 @@
     restartBtn.addEventListener('click', () => {
         arena.forEach(row => row.fill(0));
         lineFlashes = []; particles = [];
-        player.score = 0; player.level = 1; dropInterval = 1000;
+        player.score = 0; player.level = 1; dropInterval = calcDropInterval(1);
         isPaused = false; isGameOver = false; recordBeatenThisGame = false; isFastDropping = false;
         document.getElementById('score').innerText = '0';
         document.getElementById('level').innerText = '1';
         document.getElementById('record-msg').innerText = '';
         overlay.style.display = 'none';
-        pauseBtn.innerText = 'Пауза';
+        updatePauseIcon();
+        updateProgressBars();
+        nextMatrix = randomPiece();
         playerReset();
         restartBtn.blur();
     });
 
+    updateProgressBars();
     playerReset();
     update();
 </script>
